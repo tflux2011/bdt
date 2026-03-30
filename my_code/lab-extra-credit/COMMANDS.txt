@@ -1,0 +1,95 @@
+================================================================================
+  Lab Extra Credit - MapReduce Average Temperature
+  Commands to compile and run jar files in pseudo-distributed mode
+  All commands are run INSIDE the Docker container (cs523bdt-lab)
+================================================================================
+
+
+--- STEP 0: Connect to the Docker container ---
+
+docker exec -it cs523bdt-lab bash
+
+
+--- STEP 1: Start HDFS and YARN ---
+
+start-dfs.sh
+start-yarn.sh
+
+
+--- STEP 2: Upload input data to HDFS ---
+
+hdfs dfs -mkdir -p /user/root/input
+hdfs dfs -put /opt/my_code/lab-extra-credit/ncdc-weather.txt /user/root/input/ncdc-weather.txt
+hdfs dfs -ls /user/root/input/
+
+
+================================================================================
+  Q1: Basic MapReduce (No Combiner) — Pseudo-Distributed Mode
+================================================================================
+
+cd /opt/my_code/lab-extra-credit/q1_basic
+javac -classpath $(hadoop classpath) -d . AvgTempMapper.java AvgTempReducer.java AvgTempDriver.java
+jar -cvf avgtemp-basic.jar *.class
+hadoop jar avgtemp-basic.jar AvgTempDriver /user/root/input/ncdc-weather.txt /user/root/output/q1_basic
+hdfs dfs -cat /user/root/output/q1_basic/part-r-00000
+
+
+================================================================================
+  Q2: MapReduce with Custom Combiner — Pseudo-Distributed Mode
+================================================================================
+
+cd /opt/my_code/lab-extra-credit/q2_combiner
+javac -classpath $(hadoop classpath) -d . SumCountWritable.java AvgTempCombinerMapper.java AvgTempCombiner.java AvgTempCombinerReducer.java AvgTempCombinerDriver.java
+jar -cvf avgtemp-combiner.jar *.class
+hadoop jar avgtemp-combiner.jar AvgTempCombinerDriver /user/root/input/ncdc-weather.txt /user/root/output/q2_combiner
+hdfs dfs -cat /user/root/output/q2_combiner/part-r-00000
+
+
+================================================================================
+  Q3: MapReduce with In-Mapper Combining — Pseudo-Distributed Mode
+================================================================================
+
+cd /opt/my_code/lab-extra-credit/q3_inmapper
+javac -classpath $(hadoop classpath) -d . SumCountWritable.java AvgTempInMapMapper.java AvgTempInMapReducer.java AvgTempInMapDriver.java
+jar -cvf avgtemp-inmapper.jar *.class
+hadoop jar avgtemp-inmapper.jar AvgTempInMapDriver /user/root/input/ncdc-weather.txt /user/root/output/q3_inmapper
+hdfs dfs -cat /user/root/output/q3_inmapper/part-r-00000
+
+
+================================================================================
+  Q4: Descending Year Sort — Pseudo-Distributed Mode
+================================================================================
+
+cd /opt/my_code/lab-extra-credit/q4_descending
+javac -classpath $(hadoop classpath) -d . SumCountWritable.java DescYearKey.java AvgTempDescMapper.java AvgTempDescReducer.java AvgTempDescDriver.java
+jar -cvf avgtemp-descending.jar *.class
+hadoop jar avgtemp-descending.jar AvgTempDescDriver /user/root/input/ncdc-weather.txt /user/root/output/q4_descending
+hdfs dfs -cat /user/root/output/q4_descending/part-r-00000
+
+
+================================================================================
+  Q5: Custom Partitioner with 2 Reducers — Pseudo-Distributed Mode
+  (Partitioner only works in pseudo-distributed mode, NOT local mode)
+================================================================================
+
+cd /opt/my_code/lab-extra-credit/q5_partitioner
+javac -classpath $(hadoop classpath) -d . SumCountWritable.java AvgTempPartMapper.java YearPartitioner.java AvgTempPartReducer.java AvgTempPartDriver.java
+jar -cvf avgtemp-partitioner.jar *.class
+hadoop jar avgtemp-partitioner.jar AvgTempPartDriver /user/root/input/ncdc-weather.txt /user/root/output/q5_partitioner
+
+# 2 output files — one per reducer:
+#   part-r-00000 = Reducer 0 (years < 1930: 1901, 1902)
+#   part-r-00001 = Reducer 1 (years >= 1930: 1949, 1950, 2018)
+hdfs dfs -cat /user/root/output/q5_partitioner/part-r-00000
+hdfs dfs -cat /user/root/output/q5_partitioner/part-r-00001
+
+
+================================================================================
+  Re-run: Delete output directories before re-running a question
+================================================================================
+
+hdfs dfs -rm -r /user/root/output/q1_basic
+hdfs dfs -rm -r /user/root/output/q2_combiner
+hdfs dfs -rm -r /user/root/output/q3_inmapper
+hdfs dfs -rm -r /user/root/output/q4_descending
+hdfs dfs -rm -r /user/root/output/q5_partitioner

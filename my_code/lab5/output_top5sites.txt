@@ -1,0 +1,5 @@
+(www.google.com,9)
+(www.youtube.com,7)
+(www.instagram.com,3)
+(www.tiktok.com,3)
+(www.facebook.com,3)

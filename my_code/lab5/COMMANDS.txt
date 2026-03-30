@@ -1,0 +1,60 @@
+================================================================================
+  Lab 5 - Apache Pig Lab - Part 1
+  Commands to run Pig scripts in pseudo-distributed mode
+  All commands are run INSIDE the Docker container (cs523bdt-lab)
+================================================================================
+
+
+--- STEP 0: Connect to the Docker container ---
+
+docker exec -it cs523bdt-lab bash
+
+
+--- STEP 1: Start HDFS and YARN ---
+
+start-dfs.sh
+start-yarn.sh
+
+
+================================================================================
+  Q1: Word Count using Pig
+================================================================================
+
+--- Upload input file to HDFS ---
+
+hdfs dfs -mkdir -p /user/root/input
+hdfs dfs -put /opt/my_code/lab5/InputForWC.txt /user/root/input/InputForWC.txt
+
+--- Run the Pig script (local mode) ---
+
+cd /opt/my_code/lab5
+pig -x local wordcount.pig
+
+--- OR run in MapReduce mode (uses HDFS) ---
+
+pig wordcount.pig
+
+--- View output ---
+-- Output is displayed via DUMP in the script
+
+
+================================================================================
+  Q2: Top 5 Most Visited Sites (Users Aged 18-25)
+================================================================================
+
+--- Upload input files to HDFS ---
+
+hdfs dfs -put /opt/my_code/lab5/users.csv /user/root/input/users.csv
+hdfs dfs -put /opt/my_code/lab5/pages.csv /user/root/input/pages.csv
+
+--- Run the Pig script (local mode) ---
+
+cd /opt/my_code/lab5
+pig -x local top5sites.pig
+
+--- OR run in MapReduce mode (uses HDFS) ---
+
+pig top5sites.pig
+
+--- View output ---
+-- Output is displayed via DUMP in the script

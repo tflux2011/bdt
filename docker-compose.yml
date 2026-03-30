@@ -49,7 +49,8 @@ services:
       - zookeeper
       - kafka
     environment:
-      - TZ=America/Chicago  # OPTIONAL: Force specific timezone if volume fails
+      CLASS_PASS: DEcs523bdt_Feb2026
+      TZ: America/Chicago  # OPTIONAL: Force specific timezone if volume fails
     ports:
       - "9870:9870"   # HDFS UI
       - "8088:8088"   # YARN UI

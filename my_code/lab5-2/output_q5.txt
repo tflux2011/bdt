@@ -1,0 +1,21 @@
+movieId,genres,rating,title
+1,Adventure|Animation|Children|Comedy|Fantasy,5,Toy Story (1995)
+2,Adventure|Children|Fantasy,5,Jumanji (1995)
+8,Adventure|Children,5,Tom and Huck (1995)
+10,Action|Adventure|Thriller,5,GoldenEye (1995)
+13,Adventure|Animation|Children,5,Balto (1995)
+15,Action|Adventure|Romance,5,Cutthroat Island (1995)
+29,Adventure|Drama|Fantasy|Mystery|Sci-Fi,5,"City of Lost Children, The (Cité des enfants perdus, La) (1995)"
+44,Action|Adventure|Fantasy,5,Mortal Kombat (1995)
+53,Adventure|Drama,5,Lamerica (1994)
+60,Adventure|Children|Fantasy,5,"Indian in the Cupboard, The (1995)"
+86,Action|Adventure|Drama,5,White Squall (1996)
+95,Action|Adventure|Thriller,5,Broken Arrow (1996)
+101,Adventure|Comedy|Crime|Romance,5,Bottle Rocket (1996)
+107,Adventure|Children|Comedy|Musical,5,Muppet Treasure Island (1996)
+112,Action|Adventure|Comedy|Crime,5,"Rumble in the Bronx (Hont faan kui) (1995)"
+126,Adventure|Children|Fantasy,5,"NeverEnding Story III, The (1994)"
+150,Adventure|Drama|IMAX,5,Apollo 13 (1995)
+153,Action|Adventure|Comedy|Crime,5,Batman Forever (1995)
+155,Adventure|Drama|War,5,Beyond Rangoon (1995)
+158,Adventure|Children,5,Casper (1995)

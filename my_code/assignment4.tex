@@ -1,0 +1,287 @@
+\documentclass[12pt, a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{array}
+\usepackage{multirow}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{CS523 -- Big Data Technologies}
+\lhead{Assignment 4 -- Week 4}
+\rfoot{Page \thepage}
+
+\titleformat{\section}{\large\bfseries}{}{0em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{}{0em}{}
+
+\begin{document}
+
+\begin{center}
+    {\LARGE \textbf{CS523 -- Big Data Technologies}} \\[6pt]
+    {\Large \textbf{Assignment 4 -- Week 4}} \\[12pt]
+\end{center}
+
+\noindent\rule{\textwidth}{0.4pt}
+
+%% ============================================================
+%% PART 1: In-Mapper Combiner for the Average Problem
+%% ============================================================
+
+\section*{Question 1: In-Mapper Combiner for the Average Problem}
+
+Write an in-mapper combiner algorithm for the ``average problem.'' (Pseudo code only; show reducer method too.)
+
+\subsection*{ANS:}
+
+We have a large dataset where input keys are strings and input values are integers, and we wish to compute the average of all integers associated with the same key. Using the in-mapper combining pattern, we fold the combiner functionality directly into the mapper by preserving state across multiple calls to the map method. Partial sums and counts are held in memory across input key-value pairs and emitted only after the entire input split has been processed.
+
+\vspace{12pt}
+
+\begin{algorithm}[H]
+\caption{Mapper -- In-Mapper Combiner for Average}
+\begin{algorithmic}[1]
+\State \textbf{class} Mapper
+\Statex
+\State \hspace{1em}\textbf{method} setup
+\State \hspace{2em}$S \gets$ new HashMap \Comment{partial sums per key}
+\State \hspace{2em}$C \gets$ new HashMap \Comment{partial counts per key}
+\Statex
+\State \hspace{1em}\textbf{method} map (String $t$, int $r$):
+\State \hspace{2em}$S\{t\} \gets S\{t\} + r$
+\State \hspace{2em}$C\{t\} \gets C\{t\} + 1$
+\Statex
+\State \hspace{1em}\textbf{method} cleanup
+\State \hspace{2em}\textbf{for all} term $t$ in $S$ \textbf{do}
+\State \hspace{3em}Emit$\bigl(t,\ \text{pair}(S\{t\},\ C\{t\})\bigr)$
+\end{algorithmic}
+\end{algorithm}
+
+\vspace{10pt}
+
+\begin{algorithm}[H]
+\caption{Reducer}
+\begin{algorithmic}[1]
+\State \textbf{class} Reducer
+\Statex
+\State \hspace{1em}\textbf{method} reduce (String $t$, pairs $[(s_1,c_1),\ (s_2,c_2),\ \ldots]$):
+\State \hspace{2em}$\text{sum} \gets 0$
+\State \hspace{2em}$\text{cnt} \gets 0$
+\State \hspace{2em}\textbf{for all} pair $(s, c)$ in pairs $[(s_1,c_1),\ (s_2,c_2),\ \ldots]$ \textbf{do}
+\State \hspace{3em}$\text{sum} \gets \text{sum} + s$
+\State \hspace{3em}$\text{cnt} \gets \text{cnt} + c$
+\State \hspace{2em}$\text{avg} \gets \text{sum} / \text{cnt}$
+\State \hspace{2em}Emit$(t,\ \text{avg})$
+\end{algorithmic}
+\end{algorithm}
+
+\vspace{8pt}
+\noindent\textbf{Key idea:} In ``in-mapper combining,'' we fold the functionality of the combiner into the mapper by preserving state across multiple calls to the map method. Inside the mapper, partial sums and counts associated with each string are held in memory across input key-value pairs. Intermediate key-value pairs are emitted only after the entire input split has been processed; the value is a pair consisting of the sum and count. This transforms a non-associative operation (average) into an associative one (element-wise sum of pairs, with division at the end). No separate combiner is needed, since all opportunities for local aggregation are already exploited within the mapper.
+
+\newpage
+
+%% ============================================================
+%% PART 2: Bonus -- Word Count Illustration
+%% ============================================================
+
+\section*{Bonus Question (4 points): Word Count Illustration}
+
+\subsection*{(a) With Combiner, No In-Mapper Combining}
+\textit{(Assume the combiner works all the time.)}
+
+\vspace{8pt}
+
+\noindent
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|p{4.8cm}|p{4.8cm}|p{4.8cm}|}
+\hline
+\textbf{Machine 1} & \textbf{Machine 2} & \textbf{Machine 3} \\
+\hline
+\multicolumn{3}{|l|}{\textit{Mapper Output (sorted locally):}} \\
+\hline
+
+\textbf{Mapper 1 output} (Split 1): \newline
+(banana,1), (cherry,1), (cherry,1), (cherry,1), (cherry,1), (mango,1), (plum,1)
+&
+\textbf{Mapper 3 output} (Split 3): \newline
+(banana,1), (banana,1), (banana,1), (cherry,1), (kiwi,1), (kiwi,1), (mango,1), (plum,1)
+&
+\textbf{Mapper 5 output} (Split 5): \newline
+(banana,1), (cherry,1), (cherry,1), (kiwi,1), (kiwi,1), (radish,1)
+\\
+\hline
+
+\textbf{Combiner 1 output} -- saved locally as mapper1 output file: \newline
+(banana,1), (cherry,4), (mango,1), (plum,1)
+&
+\textbf{Combiner 3 output} -- saved locally as mapper3 output file: \newline
+(banana,3), (cherry,1), (kiwi,2), (mango,1), (plum,1)
+&
+\textbf{Combiner 5 output} -- saved locally as mapper5 output file: \newline
+(banana,1), (cherry,2), (kiwi,2), (radish,1)
+\\
+\hline
+
+\textbf{Mapper 2 output} (Split 2): \newline
+(banana,1), (banana,1), (carrot,1), (cherry,1), (cherry,1), (mango,1), (radish,1), (radish,1)
+&
+\textbf{Mapper 4 output} (Split 4): \newline
+(banana,1), (carrot,1), (kiwi,1), (mango,1), (plum,1), (radish,1)
+&
+\textbf{Mapper 6 output} (Split 6): \newline
+(banana,1), (banana,1), (banana,1), (cherry,1), (plum,1), (radish,1), (radish,1)
+\\
+\hline
+
+\textbf{Combiner 2 output} -- saved locally as mapper2 output file: \newline
+(banana,2), (carrot,1), (cherry,2), (mango,1), (radish,2)
+&
+\textbf{Combiner 4 output} -- saved locally as mapper4 output file: \newline
+(banana,1), (carrot,1), (kiwi,1), (mango,1), (plum,1), (radish,1)
+&
+\textbf{Combiner 6 output} -- saved locally as mapper6 output file: \newline
+(banana,3), (cherry,1), (plum,1), (radish,2)
+\\
+\hline
+
+\multicolumn{3}{|c|}{\textbf{Shuffle \& Sort}} \\
+\hline
+
+\textbf{Reducer 1 input} (a--j): \newline
+(banana, [1, 2, 3, 1, 1, 3]) \newline
+(carrot, [1, 1]) \newline
+(cherry, [4, 2, 1, 2, 1])
+&
+\textbf{Reducer 2 input} (k--q): \newline
+(kiwi, [2, 1, 2]) \newline
+(mango, [1, 1, 1, 1]) \newline
+(plum, [1, 1, 1, 1])
+&
+\textbf{Reducer 3 input} (r--z): \newline
+(radish, [2, 1, 1, 2])
+\\
+\hline
+\end{tabular}
+
+\vspace{14pt}
+
+\noindent\textbf{Reducer output is the same for both cases:}
+
+\vspace{6pt}
+\noindent
+\begin{tabular}{|p{4.8cm}|p{4.8cm}|p{4.8cm}|}
+\hline
+\textbf{Reducer 1 output} & \textbf{Reducer 2 output} & \textbf{Reducer 3 output} \\
+\hline
+(banana, 11) \newline
+(carrot, 2) \newline
+(cherry, 10)
+&
+(kiwi, 5) \newline
+(mango, 4) \newline
+(plum, 4)
+&
+(radish, 6)
+\\
+\hline
+\end{tabular}
+
+\newpage
+
+%% ============================================================
+%% 2b: With In-Mapper Combiner
+%% ============================================================
+
+\subsection*{(b) With In-Mapper Combiner}
+
+\vspace{8pt}
+
+\noindent
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|p{4.8cm}|p{4.8cm}|p{4.8cm}|}
+\hline
+\textbf{Machine 1} & \textbf{Machine 2} & \textbf{Machine 3} \\
+\hline
+\multicolumn{3}{|l|}{\textit{Mapper Output (sorted locally) -- emitted at cleanup, no separate combiner:}} \\
+\hline
+
+\textbf{Mapper 1 output} (Split 1): \newline
+(banana,1), (cherry,4), (mango,1), (plum,1)
+&
+\textbf{Mapper 3 output} (Split 3): \newline
+(banana,3), (cherry,1), (kiwi,2), (mango,1), (plum,1)
+&
+\textbf{Mapper 5 output} (Split 5): \newline
+(banana,1), (cherry,2), (kiwi,2), (radish,1)
+\\
+\hline
+
+\textbf{Mapper 2 output} (Split 2): \newline
+(banana,2), (carrot,1), (cherry,2), (mango,1), (radish,2)
+&
+\textbf{Mapper 4 output} (Split 4): \newline
+(banana,1), (carrot,1), (kiwi,1), (mango,1), (plum,1), (radish,1)
+&
+\textbf{Mapper 6 output} (Split 6): \newline
+(banana,3), (cherry,1), (plum,1), (radish,2)
+\\
+\hline
+
+\multicolumn{3}{|c|}{\textbf{Shuffle \& Sort}} \\
+\hline
+
+\textbf{Reducer 1 input} (a--j): \newline
+(banana, [1, 2, 3, 1, 1, 3]) \newline
+(carrot, [1, 1]) \newline
+(cherry, [4, 2, 1, 2, 1])
+&
+\textbf{Reducer 2 input} (k--q): \newline
+(kiwi, [2, 1, 2]) \newline
+(mango, [1, 1, 1, 1]) \newline
+(plum, [1, 1, 1, 1])
+&
+\textbf{Reducer 3 input} (r--z): \newline
+(radish, [2, 1, 1, 2])
+\\
+\hline
+\end{tabular}
+
+\vspace{14pt}
+
+\noindent\textbf{Reducer output is the same for both cases:}
+
+\vspace{6pt}
+\noindent
+\begin{tabular}{|p{4.8cm}|p{4.8cm}|p{4.8cm}|}
+\hline
+\textbf{Reducer 1 output} & \textbf{Reducer 2 output} & \textbf{Reducer 3 output} \\
+\hline
+(banana, 11) \newline
+(carrot, 2) \newline
+(cherry, 10)
+&
+(kiwi, 5) \newline
+(mango, 4) \newline
+(plum, 4)
+&
+(radish, 6)
+\\
+\hline
+\end{tabular}
+
+\end{document}

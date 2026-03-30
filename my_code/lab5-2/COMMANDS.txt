@@ -1,0 +1,45 @@
+===================================================
+Lab 5 Part 2 - Pig Scripts (MovieDataSet)
+===================================================
+
+STEP 1: Copy files into Docker container
+-----------------------------------------
+docker cp my_code/lab5-2 cs523bdt-lab:/opt/my_code/lab5-2
+
+STEP 2: Enter the Docker container
+------------------------------------
+docker exec -it cs523bdt-lab bash
+
+STEP 3: Navigate to lab directory
+-----------------------------------
+cd /opt/my_code/lab5-2
+
+STEP 4: Run each Pig script in local mode
+-------------------------------------------
+
+Q1 - Number of male lawyers:
+  pig -x local q1_male_lawyers.pig
+
+Q2 - Oldest female lawyer userId:
+  pig -x local q2_oldest_female_lawyer.pig
+
+Q3 - Movie genre counts starting with A/a:
+  pig -x local q3_movies_starting_A.pig
+
+Q4 - Top 20 highest-rated Adventure movies:
+  pig -x local q4_top20_adventure.pig
+
+Q5 - Top 20 Adventure movies with header (output saved to q5_output/):
+  pig -x local q5_top20_with_header.pig
+  cat q5_output/part-*
+
+===================================================
+NOTES:
+- Q1-Q4 use DUMP to display output in the terminal
+- Q5 uses STORE with CSVExcelStorage to save output
+  with a header row to the q5_output directory
+- CSVExcelStorage requires piggybank.jar, registered
+  in Q3, Q4, and Q5 scripts
+- movies.csv uses CSVExcelStorage for loading because
+  some titles contain commas (e.g., "Toy Story, The")
+===================================================
